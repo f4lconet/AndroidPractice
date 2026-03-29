@@ -187,7 +187,7 @@ private fun FilmInfoContent(
                             modifier = Modifier.size(14.dp)
                         )
                         Text(
-                            text = rating.toString(),
+                            text = String.format("%.1f", rating),
                             color = Color.White,
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.labelLarge
@@ -215,11 +215,13 @@ private fun FilmInfoContent(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = film.name ?: "Без названия",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
-                )
+                (film.name ?: film.alternativeName)?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
                 film.alternativeName?.let {
                     Text(
                         text = it,
@@ -231,10 +233,10 @@ private fun FilmInfoContent(
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 film.ratingKp?.let {
-                    RatingBadge(label = "Кинопоиск", value = it, color = Color(0xFFFF6600))
+                    RatingBadge(label = "Кинопоиск", value = String.format("%.1f", it), color = Color(0xFFFF6600))
                 }
                 film.ratingImdb?.let {
-                    RatingBadge(label = "IMDb", value = it, color = Color(0xFFF5C518))
+                    RatingBadge(label = "IMDb", value = String.format("%.1f", it), color = Color(0xFFF5C518))
                 }
             }
 
@@ -310,7 +312,7 @@ private fun FilmInfoContent(
 
 
 @Composable
-private fun RatingBadge(label: String, value: Double, color: Color) {
+private fun RatingBadge(label: String, value: String, color: Color) {
     Surface(
         color = color.copy(alpha = 0.12f),
         shape = RoundedCornerShape(8.dp)

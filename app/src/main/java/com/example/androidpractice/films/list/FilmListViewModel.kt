@@ -2,9 +2,10 @@ package com.example.androidpractice.films.list
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.androidpractice.data.MockFilmsData
 import com.example.androidpractice.data.model.Film
-import kotlinx.coroutines.delay
+import com.example.androidpractice.data.network.NetworkClient
+import com.example.androidpractice.data.repository.FilmsRepositoryImpl
+import com.example.androidpractice.domain.usecase.GetFilmsUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,28 +17,32 @@ data class FilmsListUiState(
     val error: String? = null
 )
 
-class FilmsListViewModel: ViewModel() {
-    private val _uiState = MutableStateFlow(FilmsListUiState())
+class FilmsListViewModel : ViewModel() {
+    private val getFilmsUseCase = GetFilmsUseCase(
+        FilmsRepositoryImpl(NetworkClient.kinopoiskApi)
+    )
 
+    private val _uiState = MutableStateFlow(FilmsListUiState())
     val uiState: StateFlow<FilmsListUiState> = _uiState.asStateFlow()
 
     init {
         loadFilms()
     }
 
-    private fun loadFilms() {
+    fun loadFilms() {
         viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isLoading = true)
+            _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
-            delay(500) //задержка, потом поменять на api запрос
-
-            val films = MockFilmsData.getAllFilms()
-
-            _uiState.value = _uiState.value.copy(
-                films = films,
-                isLoading = false
-            )
+            getFilmsUseCase()
+                .onSuccess { films ->
+                    _uiState.value = _uiState.value.copy(films = films, isLoading = false)
+                }
+                .onFailure { error ->
+                    _uiState.value = _uiState.value.copy(
+                        isLoading = false,
+                        error = error.message ?: "Ошибка загрузки"
+                    )
+                }
         }
     }
 }
-
