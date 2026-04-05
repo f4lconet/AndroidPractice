@@ -21,6 +21,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.androidpractice.films.favorites.FavoritesScreen
+import com.example.androidpractice.films.filter.FilterScreen
 import com.example.androidpractice.films.info.FilmInfoScreen
 import com.example.androidpractice.films.list.FilmsListScreen
 
@@ -31,19 +33,19 @@ fun NavGraph() {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = navBackStackEntry?.destination
 
-    val showBottomBar = BottomNavigationItems.all.any { it.route == currentDestination?.route }
+    // BottomBar скрываем на экранах деталей и фильтра
+    val showBottomBar = BottomNavigationItems.all.any {
+        it.route == currentDestination?.route
+    }
 
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar() {
+                NavigationBar {
                     BottomNavigationItems.all.forEach { item ->
                         NavigationBarItem(
                             icon = {
-                                Icon(
-                                    imageVector = item.icon,
-                                    contentDescription = item.title
-                                )
+                                Icon(imageVector = item.icon, contentDescription = item.title)
                             },
                             label = { Text(item.title) },
                             selected = currentDestination?.hierarchy?.any {
@@ -58,14 +60,12 @@ fun NavGraph() {
                                     restoreState = true
                                 }
                             }
-
                         )
                     }
                 }
             }
         }
-    ) {
-        innerPadding ->
+    ) { innerPadding ->
         NavHost(
             navController = navController,
             startDestination = Routes.FILMS_LIST,
@@ -75,6 +75,9 @@ fun NavGraph() {
                 FilmsListScreen(
                     onFilmClick = { filmId ->
                         navController.navigate(Routes.filmInfo(filmId))
+                    },
+                    onFilterClick = {
+                        navController.navigate(Routes.FILTER)
                     }
                 )
             }
@@ -83,33 +86,34 @@ fun NavGraph() {
                 route = Routes.FILM_INFO,
                 arguments = listOf(navArgument("filmId") { type = NavType.IntType })
             ) {
-                FilmInfoScreen(
-                    onBackClick = { navController.popBackStack() }
+                FilmInfoScreen(onBackClick = { navController.popBackStack() })
+            }
+
+            composable(route = Routes.FILTER) {
+                FilterScreen(
+                    onBack = { navController.popBackStack() },
+                    // После применения — возвращаемся и список сам перечитает DataStore
+                    onApply = { navController.popBackStack() }
                 )
             }
 
             composable(route = Routes.FAVORITES) {
-                PlaceholderScreen(title = "Избранное")
+                FavoritesScreen(
+                    onFilmClick = { filmId ->
+                        navController.navigate(Routes.filmInfo(filmId))
+                    }
+                )
             }
 
             composable(route = Routes.PROFILE) {
-                PlaceholderScreen(title = "Профиль")
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("Профиль", style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
             }
         }
-    }
-}
-
-// заглушка для пустых страниц
-@Composable
-private fun PlaceholderScreen(title: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
     }
 }

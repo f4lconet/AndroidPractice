@@ -1,6 +1,6 @@
 package com.example.androidpractice.films.info
 
-
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +16,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -40,14 +42,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.androidpractice.data.model.Film
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
-import androidx.compose.foundation.background
-
+import com.example.androidpractice.data.model.Film
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,10 +63,25 @@ fun FilmInfoScreen(
                 title = { Text(uiState.film?.name ?: "Фильм") },
                 navigationIcon = {
                     IconButton(onClick = onBackClick) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Назад"
-                        )
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Назад")
+                    }
+                },
+                // Кнопка добавления в избранное в TopAppBar
+                actions = {
+                    uiState.film?.let {
+                        IconButton(onClick = { viewModel.toggleFavorite() }) {
+                            Icon(
+                                imageVector = if (uiState.isFavorite)
+                                    Icons.Default.Favorite
+                                else
+                                    Icons.Default.FavoriteBorder,
+                                contentDescription = "Избранное",
+                                tint = if (uiState.isFavorite)
+                                    MaterialTheme.colorScheme.error
+                                else
+                                    MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                        }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -79,26 +94,17 @@ fun FilmInfoScreen(
         when {
             uiState.isLoading -> {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
                     contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator()
-                }
+                ) { CircularProgressIndicator() }
             }
 
             uiState.error != null -> {
                 Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = uiState.error ?: "Ошибка",
-                        color = MaterialTheme.colorScheme.error
-                    )
+                    Text(uiState.error ?: "Ошибка", color = MaterialTheme.colorScheme.error)
                 }
             }
 
@@ -113,19 +119,14 @@ fun FilmInfoScreen(
 }
 
 @Composable
-private fun FilmInfoContent(
-    film: Film,
-    modifier: Modifier = Modifier
-) {
+private fun FilmInfoContent(film: Film, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
         ConstraintLayout(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(280.dp)
+            modifier = Modifier.fillMaxWidth().height(280.dp)
         ) {
             val (posterRef, gradientRef, ratingRef, yearRef) = createRefs()
 
@@ -134,30 +135,22 @@ private fun FilmInfoContent(
                 contentDescription = "Постер ${film.name}",
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.constrainAs(posterRef) {
-                    top.linkTo(parent.top)
-                    start.linkTo(parent.start)
-                    end.linkTo(parent.end)
-                    bottom.linkTo(parent.bottom)
-                    width = Dimension.fillToConstraints
-                    height = Dimension.fillToConstraints
+                    top.linkTo(parent.top); start.linkTo(parent.start)
+                    end.linkTo(parent.end); bottom.linkTo(parent.bottom)
+                    width = Dimension.fillToConstraints; height = Dimension.fillToConstraints
                 }
             )
 
             Box(
                 modifier = Modifier
                     .constrainAs(gradientRef) {
-                        bottom.linkTo(parent.bottom)
-                        start.linkTo(parent.start)
-                        end.linkTo(parent.end)
-                        width = Dimension.fillToConstraints
+                        bottom.linkTo(parent.bottom); start.linkTo(parent.start)
+                        end.linkTo(parent.end); width = Dimension.fillToConstraints
                         height = Dimension.value(100.dp)
                     }
                     .background(
                         Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Black.copy(alpha = 0.75f)
-                            )
+                            colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f))
                         )
                     )
             )
@@ -180,18 +173,9 @@ private fun FilmInfoContent(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Icon(
-                            imageVector = Icons.Default.Star,
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(
-                            text = String.format("%.1f", rating),
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.labelLarge
-                        )
+                        Icon(Icons.Default.Star, null, tint = Color.White, modifier = Modifier.size(14.dp))
+                        Text(rating.toString(), color = Color.White, fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelLarge)
                     }
                 }
             }
@@ -215,93 +199,55 @@ private fun FilmInfoContent(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                (film.name ?: film.alternativeName)?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
+                Text(film.name ?: "Без названия", style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold)
                 film.alternativeName?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(it, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                film.ratingKp?.let {
-                    RatingBadge(label = "Кинопоиск", value = String.format("%.1f", it), color = Color(0xFFFF6600))
-                }
-                film.ratingImdb?.let {
-                    RatingBadge(label = "IMDb", value = String.format("%.1f", it), color = Color(0xFFF5C518))
-                }
+                film.ratingKp?.let { RatingBadge("Кинопоиск", it, Color(0xFFFF6600)) }
+                film.ratingImdb?.let { RatingBadge("IMDb", it, Color(0xFFF5C518)) }
             }
 
             HorizontalDivider()
 
             if (film.genres.isNotEmpty()) {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = "Жанры",
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text("Жанры", style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         film.genres.forEach { genre ->
-                            SuggestionChip(
-                                onClick = {},
-                                label = { Text(genre) }
-                            )
+                            SuggestionChip(onClick = {}, label = { Text(genre) })
                         }
                     }
                 }
             }
 
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
-                )
+            Card(colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceVariant)
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    film.year?.let {
-                        DetailRow(label = "Год выпуска", value = it.toString())
-                    }
+                Column(modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    film.year?.let { DetailRow("Год выпуска", it.toString()) }
                     film.movieLength?.let {
-                        val hours = it / 60
-                        val minutes = it % 60
-                        val formatted = if (hours > 0) "$hours ч $minutes мин" else "$minutes мин"
-                        DetailRow(label = "Длительность", value = formatted)
+                        val h = it / 60; val m = it % 60
+                        DetailRow("Длительность", if (h > 0) "$h ч $m мин" else "$m мин")
                     }
                     if (film.countries.isNotEmpty()) {
-                        DetailRow(
-                            label = "Страна",
-                            value = film.countries.joinToString(", ")
-                        )
+                        DetailRow("Страна", film.countries.joinToString(", "))
                     }
                 }
             }
 
-            film.description?.let { description ->
+            film.description?.let { desc ->
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = "Описание",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Text(
-                        text = description,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        lineHeight = MaterialTheme.typography.bodyMedium.fontSize * 1.5
-                    )
+                    Text("Описание", style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold)
+                    Text(desc, style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
@@ -310,60 +256,30 @@ private fun FilmInfoContent(
     }
 }
 
-
 @Composable
-private fun RatingBadge(label: String, value: String, color: Color) {
-    Surface(
-        color = color.copy(alpha = 0.12f),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+private fun RatingBadge(label: String, value: Double, color: Color) {
+    Surface(color = color.copy(alpha = 0.12f), shape = RoundedCornerShape(8.dp)) {
+        Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Default.Star,
-                contentDescription = null,
-                tint = color,
-                modifier = Modifier.size(16.dp)
-            )
+            horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            Icon(Icons.Default.Star, null, tint = color, modifier = Modifier.size(16.dp))
             Column {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = color.copy(alpha = 0.8f)
-                )
-                Text(
-                    text = value.toString(),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = color
-                )
+                Text(label, style = MaterialTheme.typography.labelSmall,
+                    color = color.copy(alpha = 0.8f))
+                Text(value.toString(), style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold, color = color)
             }
         }
     }
 }
 
-
 @Composable
 private fun DetailRow(label: String, value: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.Top
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(0.4f)
-        )
-        Text(
-            text = value,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.weight(0.6f)
-        )
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top) {
+        Text(label, style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.4f))
+        Text(value, style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium, modifier = Modifier.weight(0.6f))
     }
 }

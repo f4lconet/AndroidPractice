@@ -3,10 +3,12 @@ package com.example.androidpractice.films.info
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.androidpractice.AppModule
 import com.example.androidpractice.data.model.Film
-import com.example.androidpractice.data.network.NetworkClient
-import com.example.androidpractice.data.repository.FilmsRepositoryImpl
+import com.example.androidpractice.domain.usecase.AddToFavoritesUseCase
 import com.example.androidpractice.domain.usecase.GetFilmByIdUseCase
+import com.example.androidpractice.domain.usecase.IsFilmFavoriteUseCase
+import com.example.androidpractice.domain.usecase.RemoveFromFavoritesUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,15 +17,18 @@ import kotlinx.coroutines.launch
 data class FilmInfoUiState(
     val film: Film? = null,
     val isLoading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val isFavorite: Boolean = false
 )
 
 class FilmInfoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
+
     private val filmId: Int = checkNotNull(savedStateHandle["filmId"])
 
-    private val getFilmByIdUseCase = GetFilmByIdUseCase(
-        FilmsRepositoryImpl(NetworkClient.kinopoiskApi)
-    )
+    private val getFilmByIdUseCase = GetFilmByIdUseCase(AppModule.filmsRepository)
+    private val addToFavoritesUseCase = AddToFavoritesUseCase(AppModule.favoritesRepository)
+    private val removeFromFavoritesUseCase = RemoveFromFavoritesUseCase(AppModule.favoritesRepository)
+    private val isFilmFavoriteUseCase = IsFilmFavoriteUseCase(AppModule.favoritesRepository)
 
     private val _uiState = MutableStateFlow(FilmInfoUiState())
     val uiState: StateFlow<FilmInfoUiState> = _uiState.asStateFlow()
@@ -38,9 +43,11 @@ class FilmInfoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
 
             getFilmByIdUseCase(filmId)
                 .onSuccess { film ->
+                    val isFav = if (film != null) isFilmFavoriteUseCase(film.id) else false
                     _uiState.value = _uiState.value.copy(
                         film = film,
                         isLoading = false,
+                        isFavorite = isFav,
                         error = if (film == null) "Фильм не найден" else null
                     )
                 }
@@ -50,6 +57,19 @@ class FilmInfoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
                         error = error.message ?: "Ошибка загрузки"
                     )
                 }
+        }
+    }
+
+    fun toggleFavorite() {
+        val film = _uiState.value.film ?: return
+        viewModelScope.launch {
+            if (_uiState.value.isFavorite) {
+                removeFromFavoritesUseCase(film)
+                _uiState.value = _uiState.value.copy(isFavorite = false)
+            } else {
+                addToFavoritesUseCase(film)
+                _uiState.value = _uiState.value.copy(isFavorite = true)
+            }
         }
     }
 }
