@@ -174,8 +174,12 @@ private fun FilmInfoContent(film: Film, modifier: Modifier = Modifier) {
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(Icons.Default.Star, null, tint = Color.White, modifier = Modifier.size(14.dp))
-                        Text(rating.toString(), color = Color.White, fontWeight = FontWeight.Bold,
-                            style = MaterialTheme.typography.labelLarge)
+                        Text(
+                            text = "%.1f".format(rating),
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelLarge
+                        )
                     }
                 }
             }
@@ -259,15 +263,24 @@ private fun FilmInfoContent(film: Film, modifier: Modifier = Modifier) {
 @Composable
 private fun RatingBadge(label: String, value: Double, color: Color) {
     Surface(color = color.copy(alpha = 0.12f), shape = RoundedCornerShape(8.dp)) {
-        Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+            horizontalArrangement = Arrangement.spacedBy(5.dp)
+        ) {
             Icon(Icons.Default.Star, null, tint = color, modifier = Modifier.size(16.dp))
             Column {
-                Text(label, style = MaterialTheme.typography.labelSmall,
-                    color = color.copy(alpha = 0.8f))
-                Text(value.toString(), style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold, color = color)
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = color.copy(alpha = 0.8f)
+                )
+                Text(
+                    text = "%.1f".format(value),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = color
+                )
             }
         }
     }
