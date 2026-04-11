@@ -1,0 +1,13 @@
+package com.example.androidpractice.domain.usecase
+
+import com.example.androidpractice.data.model.UserProfile
+import com.example.androidpractice.domain.repository.ProfileRepository
+import kotlinx.coroutines.flow.Flow
+
+class GetProfileUseCase(private val repository: ProfileRepository) {
+    operator fun invoke(): Flow<UserProfile> = repository.getProfile()
+}
+
+class SaveProfileUseCase(private val repository: ProfileRepository) {
+    suspend operator fun invoke(profile: UserProfile) = repository.saveProfile(profile)
+}
