@@ -1,5 +1,8 @@
 package com.example.androidpractice.navigation
 
+import android.annotation.SuppressLint
+import android.os.Build
+import androidx.annotation.RequiresApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
@@ -25,7 +29,12 @@ import com.example.androidpractice.films.favorites.FavoritesScreen
 import com.example.androidpractice.films.filter.FilterScreen
 import com.example.androidpractice.films.info.FilmInfoScreen
 import com.example.androidpractice.films.list.FilmsListScreen
+import com.example.androidpractice.profile.ProfileEditScreen
+import com.example.androidpractice.profile.ProfileScreen
+import com.example.androidpractice.profile.ProfileViewModel
 
+@RequiresApi(Build.VERSION_CODES.O)
+@SuppressLint("UnrememberedGetBackStackEntry")
 @Composable
 fun NavGraph() {
     val navController = rememberNavController()
@@ -106,13 +115,23 @@ fun NavGraph() {
             }
 
             composable(route = Routes.PROFILE) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text("Профиль", style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                val profileEntry = navController.getBackStackEntry(Routes.PROFILE)
+                val profileViewModel: ProfileViewModel = viewModel(profileEntry)
+
+                ProfileScreen(
+                    onEditClick = { navController.navigate(Routes.PROFILE_EDIT) },
+                    viewModel = profileViewModel
+                )
+            }
+
+            composable(route = Routes.PROFILE_EDIT) {
+                val profileEntry = navController.getBackStackEntry(Routes.PROFILE)
+                val profileViewModel: ProfileViewModel = viewModel(profileEntry)
+
+                ProfileEditScreen(
+                    onBack = { navController.popBackStack() },
+                    viewModel = profileViewModel
+                )
             }
         }
     }

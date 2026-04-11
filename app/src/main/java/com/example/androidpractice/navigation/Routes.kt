@@ -6,6 +6,7 @@ object Routes {
     const val FAVORITES = "favorites"
     const val FILTER = "filter"
     const val PROFILE = "profile"
+    const val PROFILE_EDIT = "profile_edit"
 
     fun filmInfo(id: Int) = "film_info/$id"
 }
