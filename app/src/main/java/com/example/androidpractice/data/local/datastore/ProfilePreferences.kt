@@ -19,6 +19,7 @@ class ProfilePreferences(private val context: Context) {
         val KEY_POSITION = stringPreferencesKey("position")
         val KEY_PHOTO_URI = stringPreferencesKey("photo_uri")
         val KEY_RESUME_URL = stringPreferencesKey("resume_url")
+        val KEY_CLASS_TIME = stringPreferencesKey("class_time")
     }
 
     // Flow — любое изменение профиля автоматически попадает в UI
@@ -27,7 +28,8 @@ class ProfilePreferences(private val context: Context) {
             name = prefs[KEY_NAME] ?: "",
             position = prefs[KEY_POSITION] ?: "",
             photoUri = prefs[KEY_PHOTO_URI] ?: "",
-            resumeUrl = prefs[KEY_RESUME_URL] ?: ""
+            resumeUrl = prefs[KEY_RESUME_URL] ?: "",
+            classTime = prefs[KEY_CLASS_TIME] ?: ""
         )
     }
 
@@ -37,6 +39,7 @@ class ProfilePreferences(private val context: Context) {
             prefs[KEY_POSITION] = profile.position
             prefs[KEY_PHOTO_URI] = profile.photoUri
             prefs[KEY_RESUME_URL] = profile.resumeUrl
+            prefs[KEY_CLASS_TIME] = profile.classTime
         }
     }
 }

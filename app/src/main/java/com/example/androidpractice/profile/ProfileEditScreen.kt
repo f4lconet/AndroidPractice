@@ -7,39 +7,18 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Person
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,17 +45,20 @@ fun ProfileEditScreen(
     var position by rememberSaveable { mutableStateOf("") }
     var resumeUrl by rememberSaveable { mutableStateOf("") }
     var photoUriString by rememberSaveable { mutableStateOf("") }
+    var classTime by rememberSaveable { mutableStateOf("") }
+    var timeError by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(uiState.profile) {
         name = uiState.profile.name
         position = uiState.profile.position
         resumeUrl = uiState.profile.resumeUrl
         photoUriString = uiState.profile.photoUri
+        classTime = uiState.profile.classTime
     }
 
     var showPhotoDialog by remember { mutableStateOf(false) }
+    var showTimePicker by remember { mutableStateOf(false) }
 
-    // URI временного файла для камеры
     val cameraImageFile = remember {
         File(context.cacheDir, "profile_photo_${System.currentTimeMillis()}.jpg")
     }
@@ -88,47 +70,28 @@ fun ProfileEditScreen(
         )
     }
 
-    // Лаунчер камеры
     val cameraLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.TakePicture()
-    ) { success ->
-        if (success) {
-            photoUriString = cameraImageUri.toString()
-        }
-    }
+        ActivityResultContracts.TakePicture()
+    ) { success -> if (success) photoUriString = cameraImageUri.toString() }
 
-    // Лаунчер галереи
     val galleryLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.GetContent()
-    ) { uri: Uri? ->
-        uri?.let { photoUriString = it.toString() }
-    }
+        ActivityResultContracts.GetContent()
+    ) { uri: Uri? -> uri?.let { photoUriString = it.toString() } }
 
-    // Лаунчер разрешения камеры
     val cameraPermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (granted) {
-            cameraLauncher.launch(cameraImageUri)
-        }
-    }
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (granted) cameraLauncher.launch(cameraImageUri) }
 
-    // Лаунчер разрешения на чтение хранилища
     val storagePermissionLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.RequestPermission()
-    ) { granted ->
-        if (!granted) {
-            onBack()
-        }
-    }
+        ActivityResultContracts.RequestPermission()
+    ) { granted -> if (!granted) onBack() }
 
-    // Запрашиваем разрешение хранилища при открытии экрана
     LaunchedEffect(Unit) {
-        val storagePermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val storagePermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
             Manifest.permission.READ_MEDIA_IMAGES
-        } else {
+        else
             Manifest.permission.READ_EXTERNAL_STORAGE
-        }
+
         if (ContextCompat.checkSelfPermission(context, storagePermission)
             != PackageManager.PERMISSION_GRANTED
         ) {
@@ -136,17 +99,83 @@ fun ProfileEditScreen(
         }
     }
 
-    // запуск камеры с проверкой разрешения
-    fun launchCamera() {
-        val hasCameraPermission = ContextCompat.checkSelfPermission(
-            context, Manifest.permission.CAMERA
-        ) == PackageManager.PERMISSION_GRANTED
-
-        if (hasCameraPermission) {
-            cameraLauncher.launch(cameraImageUri)
-        } else {
-            cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            viewModel.saveProfile(
+                context = context,
+                profile = uiState.profile.copy(
+                    name = name,
+                    position = position,
+                    photoUri = photoUriString,
+                    resumeUrl = resumeUrl,
+                    classTime = classTime
+                ),
+                onDone = onBack
+            )
         }
+    }
+
+
+    fun launchCamera() {
+        val hasPerm = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        if (hasPerm) cameraLauncher.launch(cameraImageUri)
+        else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+
+    fun validateAndSave() {
+        val timeIsOk = classTime.isEmpty() || ProfileViewModel.isValidTime(classTime)
+        timeError = !timeIsOk
+        if (!timeIsOk) return
+
+        val profile = uiState.profile.copy(
+            name = name,
+            position = position,
+            photoUri = photoUriString,
+            resumeUrl = resumeUrl,
+            classTime = classTime
+        )
+
+        // Запрашиваем разрешение на уведомления перед сохранением
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
+        viewModel.saveProfile(context, profile, onBack)
+    }
+
+    if (showTimePicker) {
+        val initialHour = classTime.split(":").getOrNull(0)?.toIntOrNull() ?: 9
+        val initialMinute = classTime.split(":").getOrNull(1)?.toIntOrNull() ?: 0
+        val timePickerState = rememberTimePickerState(
+            initialHour = initialHour,
+            initialMinute = initialMinute,
+            is24Hour = true
+        )
+
+        AlertDialog(
+            onDismissRequest = { showTimePicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    val h = timePickerState.hour.toString().padStart(2, '0')
+                    val m = timePickerState.minute.toString().padStart(2, '0')
+                    classTime = "$h:$m"
+                    timeError = false
+                    showTimePicker = false
+                }) { Text("OK") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTimePicker = false }) { Text("Отмена") }
+            },
+            text = {
+                TimePicker(state = timePickerState)
+            }
+        )
     }
 
     if (showPhotoDialog) {
@@ -158,17 +187,13 @@ fun ProfileEditScreen(
                 TextButton(onClick = {
                     showPhotoDialog = false
                     galleryLauncher.launch("image/*")
-                }) {
-                    Text("Галерея")
-                }
+                }) { Text("Галерея") }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showPhotoDialog = false
                     launchCamera()
-                }) {
-                    Text("Камера")
-                }
+                }) { Text("Камера") }
             }
         )
     }
@@ -183,17 +208,7 @@ fun ProfileEditScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = {
-                        viewModel.saveProfile(
-                            uiState.profile.copy(
-                                name = name,
-                                position = position,
-                                photoUri = photoUriString,
-                                resumeUrl = resumeUrl
-                            ),
-                            onDone = onBack
-                        )
-                    }) {
+                    IconButton(onClick = { validateAndSave() }) {
                         Icon(Icons.Default.Check, contentDescription = "Готово")
                     }
                 },
@@ -208,6 +223,7 @@ fun ProfileEditScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -259,10 +275,38 @@ fun ProfileEditScreen(
             OutlinedTextField(
                 value = resumeUrl,
                 onValueChange = { resumeUrl = it },
-                label = { Text("Ссылка на резюме") },
+                label = { Text("Ссылка") },
                 placeholder = { Text("https://...") },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true
+            )
+
+            OutlinedTextField(
+                value = classTime,
+                onValueChange = { input ->
+                    classTime = input
+                    if (timeError) timeError = false
+                },
+                label = { Text("Время любимой пары") },
+                placeholder = { Text("ЧЧ:ММ") },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                isError = timeError,
+                trailingIcon = {
+                    IconButton(onClick = { showTimePicker = true }) {
+                        Icon(
+                            imageVector = Icons.Default.AccessTime,
+                            contentDescription = "Выбрать время",
+                            tint = if (timeError)
+                                MaterialTheme.colorScheme.error
+                            else
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                },
+                supportingText = if (timeError) {
+                    { Text("Некорректный формат времени", color = MaterialTheme.colorScheme.error) }
+                } else null
             )
         }
     }
