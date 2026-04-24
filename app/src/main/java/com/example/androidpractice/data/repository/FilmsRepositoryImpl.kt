@@ -1,5 +1,6 @@
 package com.example.androidpractice.data.repository
 
+import com.example.androidpractice.data.mapper.FilmMapper
 import com.example.androidpractice.data.model.Film
 import com.example.androidpractice.data.model.FilmFilter
 import com.example.androidpractice.data.network.KinopoiskApi
@@ -19,27 +20,10 @@ class FilmsRepositoryImpl(
             year = filter.year,
             minRating = ratingParam
         )
-        return response.docs?.mapNotNull { it.toDomain() } ?: emptyList()
+        return response.docs?.mapNotNull { FilmMapper.toDomain(it) } ?: emptyList()
     }
 
     override suspend fun getFilmById(id: Int): Film? {
-        return api.getFilmById(id).toDomain()
+        return api.getFilmById(id).let { FilmMapper.toDomain(it) }
     }
-}
-
-private fun FilmDto.toDomain(): Film? {
-    val safeId = id ?: return null
-    return Film(
-        id = safeId,
-        name = name,
-        alternativeName = alternativeName,
-        description = description,
-        year = year,
-        movieLength = movieLength,
-        ratingKp = rating?.kp,
-        ratingImdb = rating?.imdb,
-        genres = genres?.mapNotNull { it.name } ?: emptyList(),
-        countries = countries?.mapNotNull { it.name } ?: emptyList(),
-        posterUrl = poster?.url
-    )
 }

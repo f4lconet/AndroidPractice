@@ -3,6 +3,7 @@ package com.example.androidpractice.films.list
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.androidpractice.AppModule
+import com.example.androidpractice.cache.FilterBadgeCache
 import com.example.androidpractice.data.model.Film
 import com.example.androidpractice.data.model.FilmFilter
 import com.example.androidpractice.domain.usecase.GetFilmsUseCase
@@ -20,28 +21,21 @@ data class FilmsListUiState(
     val hasActiveFilter: Boolean = false
 )
 
-class FilmsListViewModel : ViewModel() {
-
-    private val getFilmsUseCase = GetFilmsUseCase(AppModule.filmsRepository)
-    private val getFiltersUseCase = GetFiltersUseCase(AppModule.filterPreferences)
-    private val badgeCache = AppModule.filterBadgeCache
+class FilmsListViewModel(
+    private val getFilmsUseCase: GetFilmsUseCase,
+    private val getFiltersUseCase: GetFiltersUseCase,
+    private val badgeCache: FilterBadgeCache
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FilmsListUiState())
     val uiState: StateFlow<FilmsListUiState> = _uiState.asStateFlow()
 
     init {
-        // следим за изменениями фильтров в реальном времени
         viewModelScope.launch {
             getFiltersUseCase().collect { filter ->
                 val isActive = filter.isActive
-
-                // Обновляем бейдж сразу
                 badgeCache.setFilterActive(isActive)
-
-                // Обновляем состояние UI (бейдж виден сразу, даже пока грузится список)
                 _uiState.value = _uiState.value.copy(hasActiveFilter = isActive)
-
-                // Перезагружаем фильмы с новыми фильтрами
                 loadFilms(filter)
             }
         }
@@ -51,20 +45,19 @@ class FilmsListViewModel : ViewModel() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
-            getFilmsUseCase(filter)
-                .onSuccess { films ->
-                    _uiState.value = _uiState.value.copy(
-                        films = films,
-                        isLoading = false,
-                        hasActiveFilter = filter.isActive
-                    )
-                }
-                .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
-                }
+            try {
+                val films = getFilmsUseCase(filter)
+                _uiState.value = _uiState.value.copy(
+                    films = films,
+                    isLoading = false,
+                    hasActiveFilter = filter.isActive
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = e.message ?: "Ошибка загрузки фильмов"
+                )
+            }
         }
     }
 }

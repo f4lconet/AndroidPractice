@@ -33,8 +33,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @Composable
 fun FilmsListScreen(
     onFilmClick: (Int) -> Unit,
-    onFilterClick: () -> Unit, // навигация на экран фильтров
-    viewModel: FilmsListViewModel = viewModel()
+    onFilterClick: () -> Unit,
+    viewModel: FilmsListViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

@@ -1,9 +1,7 @@
 package com.example.androidpractice.films.info
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.androidpractice.AppModule
 import com.example.androidpractice.data.model.Film
 import com.example.androidpractice.domain.usecase.AddToFavoritesUseCase
 import com.example.androidpractice.domain.usecase.GetFilmByIdUseCase
@@ -21,14 +19,13 @@ data class FilmInfoUiState(
     val isFavorite: Boolean = false
 )
 
-class FilmInfoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
-
-    private val filmId: Int = checkNotNull(savedStateHandle["filmId"])
-
-    private val getFilmByIdUseCase = GetFilmByIdUseCase(AppModule.filmsRepository)
-    private val addToFavoritesUseCase = AddToFavoritesUseCase(AppModule.favoritesRepository)
-    private val removeFromFavoritesUseCase = RemoveFromFavoritesUseCase(AppModule.favoritesRepository)
-    private val isFilmFavoriteUseCase = IsFilmFavoriteUseCase(AppModule.favoritesRepository)
+class FilmInfoViewModel(
+    private val filmId: Int,
+    private val getFilmByIdUseCase: GetFilmByIdUseCase,
+    private val addToFavoritesUseCase: AddToFavoritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase,
+    private val isFilmFavoriteUseCase: IsFilmFavoriteUseCase,
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FilmInfoUiState())
     val uiState: StateFlow<FilmInfoUiState> = _uiState.asStateFlow()
@@ -41,34 +38,38 @@ class FilmInfoViewModel(savedStateHandle: SavedStateHandle) : ViewModel() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(isLoading = true, error = null)
 
-            getFilmByIdUseCase(filmId)
-                .onSuccess { film ->
-                    val isFav = if (film != null) isFilmFavoriteUseCase(film.id) else false
-                    _uiState.value = _uiState.value.copy(
-                        film = film,
-                        isLoading = false,
-                        isFavorite = isFav,
-                        error = if (film == null) "Фильм не найден" else null
-                    )
-                }
-                .onFailure { error ->
-                    _uiState.value = _uiState.value.copy(
-                        isLoading = false,
-                        error = error.message ?: "Ошибка загрузки"
-                    )
-                }
+            try {
+                val film = getFilmByIdUseCase(filmId)
+                val isFav = if (film != null) isFilmFavoriteUseCase(film.id) else false
+
+                _uiState.value = _uiState.value.copy(
+                    film = film,
+                    isLoading = false,
+                    isFavorite = isFav,
+                    error = if (film == null) "Фильм не найден" else null
+                )
+            } catch (e: Exception) {
+                _uiState.value = _uiState.value.copy(
+                    isLoading = false,
+                    error = e.message ?: "Ошибка загрузки фильма"
+                )
+            }
         }
     }
 
     fun toggleFavorite() {
         val film = _uiState.value.film ?: return
         viewModelScope.launch {
-            if (_uiState.value.isFavorite) {
-                removeFromFavoritesUseCase(film)
-                _uiState.value = _uiState.value.copy(isFavorite = false)
-            } else {
-                addToFavoritesUseCase(film)
-                _uiState.value = _uiState.value.copy(isFavorite = true)
+            try {
+                if (_uiState.value.isFavorite) {
+                    removeFromFavoritesUseCase(film)
+                    _uiState.value = _uiState.value.copy(isFavorite = false)
+                } else {
+                    addToFavoritesUseCase(film)
+                    _uiState.value = _uiState.value.copy(isFavorite = true)
+                }
+            } catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }

@@ -48,12 +48,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import com.example.androidpractice.data.model.Film
+import com.example.androidpractice.ui.theme.getRatingColor
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilmInfoScreen(
+    filmId: Int,
     onBackClick: () -> Unit,
-    viewModel: FilmInfoViewModel = viewModel()
+    viewModel: FilmInfoViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -161,11 +163,7 @@ private fun FilmInfoContent(film: Film, modifier: Modifier = Modifier) {
                         top.linkTo(parent.top, margin = 12.dp)
                         end.linkTo(parent.end, margin = 12.dp)
                     },
-                    color = when {
-                        rating >= 7.0 -> Color(0xFF4CAF50)
-                        rating >= 5.0 -> Color(0xFFFF9800)
-                        else -> Color(0xFFF44336)
-                    },
+                    color = getRatingColor(rating),
                     shape = RoundedCornerShape(8.dp)
                 ) {
                     Row(

@@ -3,6 +3,7 @@ package com.example.androidpractice.films.filter
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.androidpractice.AppModule
+import com.example.androidpractice.cache.FilterBadgeCache
 import com.example.androidpractice.data.model.FilmFilter
 import com.example.androidpractice.domain.usecase.ClearFiltersUseCase
 import com.example.androidpractice.domain.usecase.GetFiltersUseCase
@@ -18,12 +19,12 @@ data class FilterUiState(
     val year: String = ""
 )
 
-class FilterViewModel : ViewModel() {
-
-    private val getFiltersUseCase = GetFiltersUseCase(AppModule.filterPreferences)
-    private val saveFiltersUseCase = SaveFiltersUseCase(AppModule.filterPreferences)
-    private val clearFiltersUseCase = ClearFiltersUseCase(AppModule.filterPreferences)
-    private val badgeCache = AppModule.filterBadgeCache
+class FilterViewModel(
+    private val getFiltersUseCase: GetFiltersUseCase,
+    private val saveFiltersUseCase: SaveFiltersUseCase,
+    private val clearFiltersUseCase: ClearFiltersUseCase,
+    private val badgeCache: FilterBadgeCache
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FilterUiState())
     val uiState: StateFlow<FilterUiState> = _uiState.asStateFlow()

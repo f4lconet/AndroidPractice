@@ -54,7 +54,7 @@ import coil.compose.AsyncImage
 @Composable
 fun ProfileScreen(
     onEditClick: () -> Unit,
-    viewModel: ProfileViewModel = viewModel()
+    viewModel: ProfileViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current

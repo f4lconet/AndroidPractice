@@ -7,16 +7,15 @@ import android.os.Environment
 import android.webkit.URLUtil
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.androidpractice.AppModule
 import com.example.androidpractice.data.model.UserProfile
 import com.example.androidpractice.domain.usecase.GetProfileUseCase
 import com.example.androidpractice.domain.usecase.SaveProfileUseCase
-import com.example.androidpractice.notifications.ReminderScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
+import com.example.androidpractice.notifications.ReminderScheduler
 
 data class ProfileUiState(
     val profile: UserProfile = UserProfile(),
@@ -24,10 +23,11 @@ data class ProfileUiState(
     val downloadMessage: String? = null
 )
 
-class ProfileViewModel : ViewModel() {
-
-    private val getProfileUseCase = GetProfileUseCase(AppModule.profileRepository)
-    private val saveProfileUseCase = SaveProfileUseCase(AppModule.profileRepository)
+class ProfileViewModel(
+    private val getProfileUseCase: GetProfileUseCase,
+    private val saveProfileUseCase: SaveProfileUseCase,
+    private val reminderScheduler: ReminderScheduler
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
@@ -50,9 +50,9 @@ class ProfileViewModel : ViewModel() {
             // Планируем уведомление если время задано и валидно
             if (profile.classTime.isNotEmpty() && isValidTime(profile.classTime)) {
                 val (hour, minute) = profile.classTime.split(":").map { it.toInt() }
-                ReminderScheduler.schedule(context, hour, minute, profile.name)
+                reminderScheduler.schedule(context, hour, minute, profile.name)
             } else {
-                ReminderScheduler.cancel(context)
+                reminderScheduler.cancel(context)
             }
 
             onDone()

@@ -12,6 +12,7 @@ import com.example.androidpractice.data.repository.ProfileRepositoryImpl
 import com.example.androidpractice.domain.repository.FavoritesRepository
 import com.example.androidpractice.domain.repository.FilmsRepository
 import com.example.androidpractice.domain.repository.ProfileRepository
+import com.example.androidpractice.notifications.ReminderScheduler
 
 // Ручной DI-контейнер — создает и хранит все зависимости.
 // Создается один раз в Application и живет все время работы приложения.
@@ -55,5 +56,9 @@ object AppModule {
 
     val profileRepository: ProfileRepository by lazy {
         ProfileRepositoryImpl(profilePreferences)
+    }
+
+    val reminderScheduler: ReminderScheduler by lazy {
+        ReminderScheduler
     }
 }

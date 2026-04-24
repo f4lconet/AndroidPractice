@@ -16,10 +16,10 @@ data class FavoritesUiState(
     val isEmpty: Boolean = false
 )
 
-class FavoritesViewModel : ViewModel() {
-
-    private val getFavoritesUseCase = GetFavoritesUseCase(AppModule.favoritesRepository)
-    private val removeFromFavoritesUseCase = RemoveFromFavoritesUseCase(AppModule.favoritesRepository)
+class FavoritesViewModel(
+    private val getFavoritesUseCase: GetFavoritesUseCase,
+    private val removeFromFavoritesUseCase: RemoveFromFavoritesUseCase
+) : ViewModel() {
 
     private val _uiState = MutableStateFlow(FavoritesUiState())
     val uiState: StateFlow<FavoritesUiState> = _uiState.asStateFlow()

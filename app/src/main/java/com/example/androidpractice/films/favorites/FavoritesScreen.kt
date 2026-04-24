@@ -29,7 +29,7 @@ import com.example.androidpractice.films.list.FilmCard
 @Composable
 fun FavoritesScreen(
     onFilmClick: (Int) -> Unit,
-    viewModel: FavoritesViewModel = viewModel()
+    viewModel: FavoritesViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 

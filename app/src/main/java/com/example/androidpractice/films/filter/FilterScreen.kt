@@ -33,9 +33,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterScreen(
-    onBack: () -> Unit, // назад без перезагрузки
-    onApply: () -> Unit, // назад + перезагрузить список
-    viewModel: FilterViewModel = viewModel()
+    onBack: () -> Unit,
+    onApply: () -> Unit,
+    viewModel: FilterViewModel
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
