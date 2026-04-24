@@ -9,3 +9,20 @@ val Pink80 = Color(0xFFEFB8C8)
 val Purple40 = Color(0xFF6650a4)
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
+
+object AppColors {
+    val ratingHigh = Color(0xFF4CAF50)
+    val ratingMedium = Color(0xFFFFC107)
+    val ratingLow = Color(0xFFF44336)
+
+    // Основные цвета темы
+    val primary = Purple40
+    val secondary = PurpleGrey40
+    val tertiary = Pink40
+}
+
+fun getRatingColor(rating: Double): Color = when {
+    rating >= 7.0 -> AppColors.ratingHigh
+    rating >= 5.0 -> AppColors.ratingMedium
+    else -> AppColors.ratingLow
+}
