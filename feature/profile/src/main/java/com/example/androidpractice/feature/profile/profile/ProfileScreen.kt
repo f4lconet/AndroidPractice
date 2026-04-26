@@ -1,4 +1,4 @@
-package com.example.androidpractice.profile
+package com.example.androidpractice.feature.profile.profile
 
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
@@ -46,7 +46,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 
 @RequiresApi(Build.VERSION_CODES.O)

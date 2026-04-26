@@ -1,7 +1,7 @@
-package com.example.androidpractice.domain.usecase
+package com.example.androidpractice.feature.profile.domain.usecase
 
-import com.example.androidpractice.data.model.UserProfile
-import com.example.androidpractice.domain.repository.ProfileRepository
+import com.example.androidpractice.feature.profile.data.model.UserProfile
+import com.example.androidpractice.feature.profile.domain.repository.ProfileRepository
 import kotlinx.coroutines.flow.Flow
 
 class GetProfileUseCase(private val repository: ProfileRepository) {

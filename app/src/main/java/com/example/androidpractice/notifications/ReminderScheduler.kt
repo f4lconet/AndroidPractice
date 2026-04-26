@@ -7,14 +7,15 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
-import java.util.Calendar
 import androidx.core.net.toUri
+import com.example.androidpractice.profile.ProfileReminderScheduler
+import java.util.Calendar
 
-object ReminderScheduler {
+object ReminderScheduler : ProfileReminderScheduler {
 
     // Планирует AlarmManager на сегодня в указанное время HH:mm
     @SuppressLint("ScheduleExactAlarm")
-    fun schedule(context: Context, hour: Int, minute: Int, name: String) {
+    override fun schedule(context: Context, hour: Int, minute: Int, name: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
@@ -27,12 +28,10 @@ object ReminderScheduler {
             context.startActivity(intent)
         }
 
-        // Intent для BroadcastReceiver
         val intent = Intent(context, ReminderReceiver::class.java).apply {
             putExtra(ReminderReceiver.EXTRA_NAME, name)
         }
 
-        // PendingIntent, который AlarmManager запустит в нужный момент
         val pendingIntent = PendingIntent.getBroadcast(
             context,
             REQUEST_CODE,
@@ -40,7 +39,6 @@ object ReminderScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        // Время срабатывания
         val triggerTime = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, minute)
@@ -61,7 +59,7 @@ object ReminderScheduler {
     }
 
     // Отменяет запланированный будильник
-    fun cancel(context: Context) {
+    override fun cancel(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, ReminderReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(

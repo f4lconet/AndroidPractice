@@ -1,4 +1,4 @@
-package com.example.androidpractice.data.local.datastore
+package com.example.androidpractice.feature.profile.data.local.datastore
 
 import android.content.Context
 import androidx.datastore.core.DataStore
@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import com.example.androidpractice.data.model.UserProfile
+import com.example.androidpractice.feature.profile.data.model.UserProfile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 

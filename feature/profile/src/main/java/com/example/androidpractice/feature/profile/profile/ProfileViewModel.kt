@@ -1,4 +1,4 @@
-package com.example.androidpractice.profile
+package com.example.androidpractice.feature.profile.profile
 
 import android.app.DownloadManager
 import android.content.Context
@@ -7,15 +7,15 @@ import android.os.Environment
 import android.webkit.URLUtil
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.androidpractice.data.model.UserProfile
-import com.example.androidpractice.domain.usecase.GetProfileUseCase
-import com.example.androidpractice.domain.usecase.SaveProfileUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import androidx.core.net.toUri
-import com.example.androidpractice.notifications.ReminderScheduler
+import com.example.androidpractice.feature.profile.data.model.UserProfile
+import com.example.androidpractice.feature.profile.domain.usecase.GetProfileUseCase
+import com.example.androidpractice.feature.profile.domain.usecase.SaveProfileUseCase
+import com.example.androidpractice.profile.ProfileReminderScheduler
 
 data class ProfileUiState(
     val profile: UserProfile = UserProfile(),
@@ -26,7 +26,7 @@ data class ProfileUiState(
 class ProfileViewModel(
     private val getProfileUseCase: GetProfileUseCase,
     private val saveProfileUseCase: SaveProfileUseCase,
-    private val reminderScheduler: ReminderScheduler
+    private val reminderScheduler: ProfileReminderScheduler
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ProfileUiState())

@@ -1,4 +1,4 @@
-package com.example.androidpractice.profile
+package com.example.androidpractice.feature.profile.profile
 
 import android.Manifest
 import android.content.pm.PackageManager
@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import java.io.File
 

@@ -1,4 +1,4 @@
-package com.example.androidpractice.data.model
+package com.example.androidpractice.feature.profile.data.model
 
 data class UserProfile(
     val name: String = "",
