@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    FileProvider нужен для Android 7+ (API 24+).
+    Нельзя передавать file:// URI в другие приложения — только content://.
+    Этот файл описывает какие папки FileProvider может раздавать.
+    cache-path = context.cacheDir — туда мы сохраняем временный файл для камеры.
+-->
+<paths>
+    <cache-path
+        name="profile_photos"
+        path="." />
+</paths>
